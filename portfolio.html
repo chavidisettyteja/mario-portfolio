@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <!-- 8-Bit Super Mario Style "T" Tab Icon -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23000'/%3E%3Cpath d='M2 2h12v3H2z' fill='%23E52521'/%3E%3Cpath d='M6 5h4v9H6z' fill='%23E52521'/%3E%3Cpath d='M3 3h10v1H3z' fill='%23FCD800'/%3E%3Cpath d='M7 6h2v7H7z' fill='%23FCD800'/%3E%3C/svg%3E">
+  <title>SUPER TEJA BROS // PORTFOLIO '26</title>
+
+  <!-- Retro Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+
+  <!-- GSAP Animation Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+  <style>
+    /* --------------------------------------------------
+       1. CORE PALETTE & RESPONSIVE VARIABLES
+    -------------------------------------------------- */
+    :root {
+      
+      --mario-red: #E52521;
+      --mario-blue: #00247D;
+      --mario-sky: #5c94fc;
+      --mario-yellow: #FCD800;
+      --mario-green: #00a800;
+      --pipe-dark-green: #006800;
+      --block-orange: #d86800;
+      --ground-brown: #c84c0c;
+      --underground-bg: #000000;
+      --font-pixel: 'Press Start 2P', monospace;
+      --font-code: 'VT323', monospace;
+
+      /* Dynamic sizes scaled for high-res monitors */
+      --ground-height: clamp(60px, 10vh, 100px);
+      --pipe-width: clamp(48px, 10vw, 130px);
+      
+      /* FIXED: Lowered min height to 35px and vh scaling to 8vh for mobile */
+      --pipe-height: clamp(35px, 8vh, 160px); 
+      
+      --mario-size: clamp(34px, 4.5vw, 64px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #000;
+      color: #FFF;
+      font-family: var(--font-pixel);
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    /* --------------------------------------------------
+       2. BOOTUP INTRO SCREEN
+    -------------------------------------------------- */
+    #bootup-screen {
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      background: #000;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.5rem;
+    }
+
+    .bootup-title {
+      font-size: clamp(1.5rem, 5vw, 4rem);
+      color: var(--mario-red);
+      text-shadow: 4px 4px 0px var(--mario-yellow), 8px 8px 0px #000;
+      margin-bottom: 1rem;
+      line-height: 1.2;
+    }
+
+    .bootup-subtitle {
+      font-size: clamp(0.7rem, 2vw, 1.4rem);
+      color: #FFF;
+      margin-bottom: 2.5rem;
+      text-shadow: 2px 2px 0px var(--mario-blue);
+      line-height: 1.4;
+    }
+
+    .start-btn {
+      background: var(--mario-yellow);
+      color: #000;
+      border: 4px solid #FFF;
+      padding: 1rem 2rem;
+      font-family: var(--font-pixel);
+      font-size: clamp(0.75rem, 1.8vw, 1.3rem);
+      cursor: pointer;
+      box-shadow: 6px 6px 0px var(--mario-red);
+      animation: pulseBtn 1s infinite alternate;
+    }
+
+    @keyframes pulseBtn {
+      from { transform: scale(1); }
+      to { transform: scale(1.05); }
+    }
+
+    /* --------------------------------------------------
+       3. SURFACE STAGE & ATMOSPHERE (DESKTOP + MOBILE)
+    -------------------------------------------------- */
+    .stage-container {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      background: var(--mario-sky);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .stage-header {
+      display: flex;
+      justify-content: space-between;
+      padding: 1.2rem clamp(1rem, 4vw, 3rem);
+      font-size: clamp(0.55rem, 1.5vw, 1.1rem);
+      color: #FFF;
+      text-shadow: 2px 2px 0px #000;
+      z-index: 10;
+    }
+
+    /* Pixel Clouds & Decorative Environment */
+    .sky-decorations {
+      position: absolute;
+      top: 15%;
+      width: 100%;
+      display: flex;
+      justify-content: space-around;
+      opacity: 0.85;
+      pointer-events: none;
+    }
+
+    .cloud {
+      background: #FFF;
+      width: clamp(80px, 15vw, 200px);
+      height: clamp(30px, 5vh, 60px);
+      border-radius: 20px;
+      position: relative;
+      box-shadow: 4px 4px 0px rgba(0,0,0,0.15);
+    }
+
+    /* Question Block Row Decorator for Large Screens */
+    .overhead-blocks {
+      position: absolute;
+      top: 32%;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      gap: clamp(10px, 3vw, 40px);
+      z-index: 3;
+    }
+
+    .decor-block {
+      width: clamp(30px, 4vw, 55px);
+      height: clamp(30px, 4vw, 55px);
+      background: var(--block-orange);
+      border: 3px solid #FFF;
+      box-shadow: inset -3px -3px 0px #803000, 3px 3px 0px #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(0.8rem, 2vw, 1.5rem);
+      color: #FFF;
+    }
+
+    /* Ground Floor */
+    .ground {
+      height: var(--ground-height);
+      background: var(--ground-brown);
+      border-top: 6px solid #f8b800;
+      position: relative;
+      z-index: 5;
+    }
+
+    .ground-pattern {
+      width: 100%;
+      height: 100%;
+      background: repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 24px,
+        rgba(0,0,0,0.2) 24px,
+        rgba(0,0,0,0.2) 48px
+      );
+    }
+
+    /* Pipes Wrapper (ALWAYS SIDE-BY-SIDE HORIZONTAL ROW) */
+    .pipes-wrapper {
+      display: flex;
+      flex-direction: row;
+      justify-content: space-evenly;
+      align-items: flex-end;
+      position: absolute;
+      bottom: var(--ground-height);
+      width: 100%;
+      padding: 0 0.5rem;
+      z-index: 4;
+    }
+
+    .pipe-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      position: relative;
+      touch-action: manipulation;
+      flex: 0 1 auto;
+    }
+
+    .pipe-label {
+      background: #000;
+      color: var(--mario-yellow);
+      border: 2px solid #FFF;
+      padding: 0.3rem 0.5rem;
+      font-size: clamp(0.4rem, 1.1vw, 0.85rem);
+      margin-bottom: 0.5rem;
+      box-shadow: 2px 2px 0px #000;
+      white-space: nowrap;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .pipe-top {
+      width: var(--pipe-width);
+      height: clamp(20px, 4vh, 45px);
+      background: var(--mario-green);
+      border: 3px solid #000;
+      box-shadow: inset -6px 0 0 var(--pipe-dark-green), inset 6px 0 0 #5cfa5c;
+    }
+
+    .pipe-body {
+      width: calc(var(--pipe-width) * 0.82);
+      height: var(--pipe-height);
+      background: var(--mario-green);
+      border: 3px solid #000;
+      border-top: none;
+      box-shadow: inset -6px 0 0 var(--pipe-dark-green), inset 6px 0 0 #5cfa5c;
+    }
+
+    /* --------------------------------------------------
+       4. EMBEDDED 8-BIT NES MARIO SPRITE
+    -------------------------------------------------- */
+    #mario {
+      width: var(--mario-size);
+      height: var(--mario-size);
+      position: absolute;
+      bottom: var(--ground-height);
+      left: 2vw;
+      z-index: 6;
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      image-rendering: pixelated;
+      /* Embedded SVG Idle Pose */
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' width='48' height='48' shape-rendering='crispEdges'%3E%3Cpath d='M5 1h6v1H5zM4 2h9v1H4z' fill='%23E52521'/%3E%3Cpath d='M4 3h3v3H4zM9 3h1v1H9zM11 3h1v2h-1z' fill='%236B3400'/%3E%3Cpath d='M7 3h2v1H7zM7 4h4v1H7zM4 6h7v1H4z' fill='%23FCD800'/%3E%3Cpath d='M9 4h1v2H9zM8 5h3v1H8z' fill='%23000'/%3E%3Cpath d='M3 7h3v3H3zM10 7h3v3h-3zM5 8h6v1H5z' fill='%23E52521'/%3E%3Cpath d='M6 7h4v2H6zM6 9h4v1H6z' fill='%2300247D'/%3E%3Cpath d='M4 10h8v3H4z' fill='%2300247D'/%3E%3Cpath d='M5 11h1v1H5zM10 11h1v1h-1z' fill='%23FCD800'/%3E%3Cpath d='M3 13h4v2H3zM9 13h4v2H9z' fill='%236B3400'/%3E%3C/svg%3E");
+    }
+
+    /* Running Pose */
+    .mario-run {
+      animation: runLegs 0.12s infinite alternate;
+    }
+
+    @keyframes runLegs {
+      from {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' width='48' height='48' shape-rendering='crispEdges'%3E%3Cpath d='M5 1h6v1H5zM4 2h9v1H4z' fill='%23E52521'/%3E%3Cpath d='M4 3h3v3H4zM9 3h1v1H9zM11 3h1v2h-1z' fill='%236B3400'/%3E%3Cpath d='M7 3h2v1H7zM7 4h4v1H7zM4 6h7v1H4z' fill='%23FCD800'/%3E%3Cpath d='M9 4h1v2H9zM8 5h3v1H8z' fill='%23000'/%3E%3Cpath d='M2 7h4v3H2zM10 7h4v3h-4zM5 8h6v1H5z' fill='%23E52521'/%3E%3Cpath d='M6 7h4v3H6z' fill='%2300247D'/%3E%3Cpath d='M3 10h10v3H3z' fill='%2300247D'/%3E%3Cpath d='M2 13h4v2H2zM10 13h4v2h-4z' fill='%236B3400'/%3E%3C/svg%3E");
+      }
+      to {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' width='48' height='48' shape-rendering='crispEdges'%3E%3Cpath d='M5 1h6v1H5zM4 2h9v1H4z' fill='%23E52521'/%3E%3Cpath d='M4 3h3v3H4zM9 3h1v1H9zM11 3h1v2h-1z' fill='%236B3400'/%3E%3Cpath d='M7 3h2v1H7zM7 4h4v1H7zM4 6h7v1H4z' fill='%23FCD800'/%3E%3Cpath d='M9 4h1v2H9zM8 5h3v1H8z' fill='%23000'/%3E%3Cpath d='M4 7h3v3H4zM9 7h3v3H9zM5 8h6v1H5z' fill='%23E52521'/%3E%3Cpath d='M6 7h4v3H6z' fill='%2300247D'/%3E%3Cpath d='M4 10h8v3H4z' fill='%2300247D'/%3E%3Cpath d='M4 13h3v2H4zM9 13h3v2H9z' fill='%236B3400'/%3E%3C/svg%3E");
+      }
+    }
+
+    /* Jump Pose */
+    .mario-jump-pose {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' width='48' height='48' shape-rendering='crispEdges'%3E%3Cpath d='M7 1h6v1H7zM6 2h9v1H6z' fill='%23E52521'/%3E%3Cpath d='M6 3h3v3H6zM11 3h1v1h-1zM13 3h1v2h-1z' fill='%236B3400'/%3E%3Cpath d='M9 3h2v1H9zM9 4h4v1H9zM6 6h7v1H6z' fill='%23FCD800'/%3E%3Cpath d='M11 4h1v2h-1zM10 5h3v1h-3z' fill='%23000'/%3E%3Cpath d='M2 3h4v3H2zM9 7h3v3H9zM3 6h6v1H3z' fill='%23E52521'/%3E%3Cpath d='M6 7h3v3H6z' fill='%2300247D'/%3E%3Cpath d='M4 10h8v3H4z' fill='%2300247D'/%3E%3Cpath d='M2 11h4v3H2z' fill='%236B3400'/%3E%3Cpath d='M10 13h4v2h-4z' fill='%236B3400'/%3E%3C/svg%3E") !important;
+    }
+
+    /* --------------------------------------------------
+       5. UNDERGROUND TUNNEL SUB-LEVEL
+    -------------------------------------------------- */
+    #underground-stage {
+      display: none;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: var(--underground-bg);
+      padding: 2rem clamp(1rem, 5vw, 4rem);
+      position: relative;
+    }
+
+    .underground-container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .underground-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 4px dashed var(--mario-yellow);
+      padding-bottom: 1.2rem;
+      margin-bottom: 2.5rem;
+      gap: 1rem;
+    }
+
+    .warp-back-btn {
+      background: var(--mario-green);
+      color: #FFF;
+      border: 3px solid #FFF;
+      padding: 0.6rem 1.2rem;
+      font-family: var(--font-pixel);
+      font-size: clamp(0.55rem, 1.2vw, 0.85rem);
+      cursor: pointer;
+      box-shadow: 4px 4px 0px #FFF;
+      white-space: nowrap;
+    }
+
+    .section-title {
+      font-size: clamp(0.85rem, 2.5vw, 1.8rem);
+      color: var(--mario-yellow);
+      text-shadow: 3px 3px 0px var(--mario-red);
+      line-height: 1.2;
+    }
+
+    /* Question Mark Blocks Grid */
+    .blocks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 2rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .q-block {
+      background: var(--block-orange);
+      border: 4px solid #FFF;
+      box-shadow: inset -5px -5px 0px #803000, inset 5px 5px 0px #FFC080, 5px 5px 0px #000;
+      height: 120px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.1s ease;
+    }
+
+    .q-mark {
+      font-size: 2.4rem;
+      color: #FFF;
+      text-shadow: 3px 3px 0px #000;
+      animation: pulseMark 0.8s infinite alternate;
+    }
+
+    @keyframes pulseMark {
+      from { transform: scale(1); }
+      to { transform: scale(1.1); }
+    }
+
+    .q-block.used {
+      background: #555 !important;
+      box-shadow: inset -4px -4px 0px #222, inset 4px 4px 0px #888, 4px 4px 0px #000;
+      cursor: default;
+    }
+
+    .q-block.used .q-mark { display: none; }
+    .q-block.used::after { content: "EMPTY"; font-size: 0.8rem; color: #aaa; }
+
+    /* Cards Unlocked */
+    .content-card {
+      display: none;
+      background: #111;
+      border: 4px solid var(--mario-yellow);
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      box-shadow: 6px 6px 0px var(--mario-red);
+    }
+
+    .card-heading {
+      font-size: clamp(0.9rem, 2vw, 1.3rem);
+      color: var(--mario-yellow);
+      margin-bottom: 0.8rem;
+    }
+
+    .card-body-text {
+      font-family: var(--font-code);
+      font-size: clamp(1.1rem, 2.2vw, 1.45rem);
+      color: #DDD;
+      line-height: 1.4;
+      margin-bottom: 1.2rem;
+    }
+
+    .action-link {
+      display: inline-block;
+      background: var(--mario-red);
+      color: #FFF;
+      padding: 0.7rem 1.2rem;
+      text-decoration: none;
+      font-size: 0.65rem;
+      border: 2px solid #FFF;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. BOOTUP INTRO SCREEN -->
+  <div id="bootup-screen">
+    <h1 class="bootup-title">SUPER TEJA BROS.</h1>
+    <h2 class="bootup-subtitle">TEJA CHAVIDISETTY // DEVELOPER WORLD</h2>
+    <button class="start-btn" onclick="startPortfolio()">PRESS START TO PLAY</button>
+  </div>
+
+  <!-- 2. SURFACE WORLD MAP -->
+  <div id="surface-stage" class="stage-container">
+    <div class="stage-header">
+      <span>MARIO // TEJA</span>
+      <span>WORLD 1-1</span>
+      <span>TIME: 999</span>
+    </div>
+
+    <!-- SKY DECORATIONS FOR WIDESCREEN MONITORS -->
+    <div class="sky-decorations">
+      <div class="cloud"></div>
+      <div class="cloud" style="margin-top: 20px;"></div>
+    </div>
+
+    <div class="overhead-blocks">
+      <div class="decor-block">?</div>
+      <div class="decor-block">&#9733;</div>
+      <div class="decor-block">?</div>
+    </div>
+
+    <div style="text-align: center; z-index: 10; margin-top: -1rem;">
+      <h2 style="font-size: clamp(0.6rem, 1.8vw, 1.1rem); color: #FFF; text-shadow: 2px 2px 0px #000; line-height: 1.4;">
+        SELECT A PIPE TO WARP DOWN
+      </h2>
+    </div>
+
+    <!-- EMBEDDED SUPER MARIO CHARACTER -->
+    <div id="mario"></div>
+
+    <!-- PIPES HORIZONTAL ROW -->
+    <div class="pipes-wrapper">
+
+      <div class="pipe-item" onclick="enterPipe('education', this)">
+        <div class="pipe-label">1. EDUCATION</div>
+        <div class="pipe-top"></div>
+        <div class="pipe-body"></div>
+      </div>
+
+      <div class="pipe-item" onclick="enterPipe('experience', this)">
+        <div class="pipe-label">2. EXPERIENCE</div>
+        <div class="pipe-top"></div>
+        <div class="pipe-body"></div>
+      </div>
+
+      <div class="pipe-item" onclick="enterPipe('projects', this)">
+        <div class="pipe-label">3. PROJECTS</div>
+        <div class="pipe-top"></div>
+        <div class="pipe-body"></div>
+      </div>
+
+      <div class="pipe-item" onclick="enterPipe('social', this)">
+        <div class="pipe-label">4. LINKS</div>
+        <div class="pipe-top"></div>
+        <div class="pipe-body"></div>
+      </div>
+
+    </div>
+
+    <!-- GROUND FLOOR -->
+    <div class="ground"><div class="ground-pattern"></div></div>
+  </div>
+
+  <!-- 3. UNDERGROUND TUNNEL SUB-LEVEL -->
+  <div id="underground-stage">
+    <div class="underground-container">
+      <div class="underground-header">
+        <h2 id="underground-title" class="section-title">UNDERGROUND TUNNEL</h2>
+        <button class="warp-back-btn" onclick="warpToSurface()">&larr; WARP</button>
+      </div>
+
+      <!-- DYNAMIC QUESTION BLOCKS CONTAINER -->
+      <div id="underground-content"></div>
+    </div>
+  </div>
+
+  <script>
+    /* --------------------------------------------------
+       WEB AUDIO API SYNTHESIZER (RETRO SOUND EFFECTS)
+    -------------------------------------------------- */
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx;
+
+    function initAudio() {
+      if (!audioCtx) audioCtx = new AudioCtx();
+    }
+
+    function playStartSound() {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(330, now);
+      osc.frequency.setValueAtTime(660, now + 0.1);
+      osc.frequency.setValueAtTime(880, now + 0.2);
+      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.5);
+    }
+
+    function playJumpSound() {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(150, now);
+      osc.frequency.exponentialRampToValueAtTime(650, now + 0.22);
+      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.linearRampToValueAtTime(0.01, now + 0.22);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.22);
+    }
+
+    function playPipeSound() {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(160, now);
+      osc.frequency.setValueAtTime(120, now + 0.08);
+      osc.frequency.setValueAtTime(90, now + 0.16);
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.linearRampToValueAtTime(0.01, now + 0.3);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.3);
+    }
+
+    function playBlockSound() {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(987, now);
+      osc.frequency.setValueAtTime(1318, now + 0.08);
+      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.linearRampToValueAtTime(0.01, now + 0.35);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.35);
+    }
+
+    /* --------------------------------------------------
+       GAME FLOW & REAL-TIME DYNAMIC TRAJECTORY LOGIC
+    -------------------------------------------------- */
+    function startPortfolio() {
+      initAudio();
+      playStartSound();
+      gsap.to("#bootup-screen", { opacity: 0, duration: 0.5, onComplete: () => {
+        document.getElementById("bootup-screen").style.display = "none";
+      }});
+    }
+
+    const pipeData = {
+      education: {
+        title: "EDUCATION & COMPETITIVE EXAMS",
+        blocks: [
+          {
+            title: "St.Peter's Engineering College 2019-2023",
+            desc: "B.Tech in Electronics and Communication Engineering (CGPA: 7.0).",
+            badge: "BACHELORS"
+          },
+          {
+            title: "Sri Chaitanya Junior College 2017-2019",
+            desc: "Completed Intermediate education with a focus on Mathematics, Physics, and Chemistry (MPC).",
+            badge: "Intermediate"
+          },
+          {
+            title: "Gowtham Model School 2017",
+            desc: "Completed Secondary School Certificate (SSC) with a strong foundation in core academics.",
+            badge: "10th"
+          }
+        ]
+      },
+      experience: {
+        title: "WORK EXPERIENCE & ROLES",
+        blocks: [
+          {
+            title: "Quality Analyst — Wipro",
+            period: "Jan 2025 - Present",
+            location: "Hyderabad, Telangana, India",
+            badge: "FULL-TIME   Jan 2025 - Present",
+            desc: "• Conducted quality audits on customer and transaction workflows to ensure compliance with policies.\n• Analyzed large datasets using Excel and SQL to identify trends and recurring error patterns.\n• Generated performance reports to support decision-making and process improvement initiatives.\n• Collaborated with cross-functional teams to resolve quality issues and enhance process efficiency."
+          },
+          {
+            title: "Java Developer Intern — i-ray IT Solution",
+            period: "January 2024 - June 2024",
+            location: "Hyderabad",
+            badge: "INTERNSHIP   January 2024 - June 2024",
+            desc: "• Designed and developed Java applications using Object-Oriented Programming (OOP) principles.\n• Implemented backend logic, data validation, and error handling for core features.\n• Worked on debugging, code refactoring, and performance optimization to improve reliability."
+          }
+        ]
+      },
+      projects: {
+            title: "FEATURED SOFTWARE & AI PROJECTS",
+            blocks: [
+              {
+                title: "AI FRAUD COPILOT",
+                desc: "Intelligent fraud detection system leveraging machine learning models and automated anomaly analysis to detect high-risk transaction patterns and mitigate financial risk.",
+                link: "https://github.com/chavidisettyteja/ai-fraud-copilot",
+                badge: "AI / FRAUD ANALYTICS"
+              },
+              {
+                title: "RAG AGENTIC COLLEGE ASSISTANT",
+                desc: "Agentic Retrieval-Augmented Generation (RAG) assistant designed for academic queries, utilizing multi-agent orchestration, vector embeddings, and LLM context retrieval.",
+                link: "https://github.com/chavidisettyteja/Rag-Agentic-College-Assistant",
+                badge: "AI / LANGCHAIN"
+              },
+              {
+                title: "AI DOCUMENT ASSISTANT",
+                desc: "Smart document processing pipeline leveraging AI models for automated text extraction, semantic search, summarization, and interactive document Q&A.",
+                link: "https://github.com/chavidisettyteja/ai-document-assistant",
+                badge: "AI / PYTHON"
+              },
+              {
+                title: "SPOTIFY DATA ENGINEERING & ADVANCED ANALYTICS",
+                desc: "End-to-end data pipeline built for processing, transforming, and analyzing Spotify datasets to generate actionable user streaming and playlist insights.",
+                link: "https://github.com/chavidisettyteja/Spotify-Data-Engineering-Advanced-Analytics",
+                badge: "DATA ENGINEERING"
+              },
+              {
+                title: "TELANGANA LANDLORDS & BUILDER DEALS",
+                desc: "Web platform designed to connect landlords and property builders, featuring structured listing management, deal tracking, and interactive property workflows.",
+                link: "https://github.com/chavidisettyteja/telanganalandlordsandbuilderdeals",
+                badge: "FULL-STACK"
+              }
+            ]
+          },
+      social: {
+        title: "SOCIAL LINKS & CONTACT",
+        blocks: [
+          {
+            title: "GITHUB REPOSITORIES",
+            desc: "Explore all open-source code repositories, Java coding solutions, and AI/Full-Stack project builds.",
+            link: "https://github.com/chavidisettyteja",
+            badge: "GITHUB"
+          },
+          {
+            title: "LINKEDIN PROFILE",
+            desc: "Connect professionally, view detailed experience in Fraud Analytics, Quality Audits, and Software Development.",
+            link: "https://linkedin.com/in/tejachavidisetty",
+            badge: "LINKEDIN"
+          },
+          {
+            title: "DOWNLOAD RESUME",
+            desc: "Access updated technical resume and professional credentials in PDF format.",
+            link: "#",
+            badge: "RESUME [.PDF]"
+          }
+        ]
+      }
+    };
+
+    let isMoving = false;
+
+    function enterPipe(category, pipeElement) {
+  if (isMoving) return;
+  isMoving = true;
+  initAudio();
+
+  const mario = document.getElementById("mario");
+  const pipeTop = pipeElement.querySelector('.pipe-top');
+  
+  const pipeRect = pipeTop.getBoundingClientRect();
+  const marioRect = mario.getBoundingClientRect();
+
+  // 1. Precise X position to center Mario on top of the pipe
+  const targetX = (pipeRect.left + (pipeRect.width / 2) - (marioRect.width / 2)) - marioRect.left;
+  
+  // 2. Exact jump height to land right on the lip of the pipe top
+  const pipeHeightAboveGround = pipeElement.offsetHeight;
+  const jumpHeight = pipeHeightAboveGround; // Removed the extra offset so he lands right on the top
+
+  // Step 1: Run to Pipe Position
+  mario.classList.add("mario-run");
+
+  gsap.to(mario, {
+    x: targetX - (marioRect.width * 0.8),
+    duration: 0.5,
+    ease: "power1.inOut",
+    onComplete: () => {
+      // Step 2: Jump cleanly onto Pipe Lip
+      mario.classList.remove("mario-run");
+      mario.classList.add("mario-jump-pose");
+      playJumpSound();
+
+      gsap.to(mario, {
+        x: targetX,
+        y: -jumpHeight,
+        duration: 0.38,
+        ease: "power2.out",
+        onComplete: () => {
+          mario.classList.remove("mario-jump-pose");
+
+          // Step 3: Descend straight down inside pipe
+          setTimeout(() => {
+            playPipeSound();
+            gsap.to(mario, {
+              y: 0, // Moves him down to ground level inside the pipe
+              opacity: 0,
+              duration: 0.38,
+              ease: "power1.in",
+              onComplete: () => {
+                renderUnderground(category);
+              }
+            });
+          }, 100);
+        }
+      });
+    }
+  });
+}
+
+    function renderUnderground(category) {
+      const surface = document.getElementById("surface-stage");
+      const underground = document.getElementById("underground-stage");
+      const title = document.getElementById("underground-title");
+      const content = document.getElementById("underground-content");
+
+      const data = pipeData[category];
+      title.innerText = data.title;
+
+      let html = '<div class="blocks-grid">';
+      data.blocks.forEach((item, index) => {
+        html += `
+          <div class="q-block" onclick="revealBlock(this, 'card-${index}')">
+            <div class="q-mark">?</div>
+            <div style="font-size: 0.55rem; color: #000; margin-top: 0.4rem; font-weight: bold;">HIT BLOCK 0${index + 1}</div>
+          </div>
+        `;
+      });
+      html += '</div>';
+
+      data.blocks.forEach((item, index) => {
+        html += `
+          <div id="card-${index}" class="content-card">
+            <div style="font-size: 0.6rem; color: var(--mario-green); margin-bottom: 0.4rem;">[ ${item.badge} ]</div>
+            <h3 class="card-heading">&#9733; ${item.title}</h3>
+            <p class="card-body-text">${item.desc}</p>
+            ${item.link ? `<a href="${item.link}" target="_blank" class="action-link">OPEN LINK &rarr;</a>` : ''}
+          </div>
+        `;
+      });
+
+      content.innerHTML = html;
+
+      surface.style.display = "none";
+      underground.style.display = "block";
+      window.scrollTo(0, 0);
+    }
+
+    function revealBlock(blockElem, cardId) {
+      if (blockElem.classList.contains("used")) return;
+      playBlockSound();
+
+      blockElem.classList.add("used");
+
+      gsap.to(blockElem, { y: -15, duration: 0.1, yoyo: true, repeat: 1 });
+
+      const card = document.getElementById(cardId);
+      card.style.display = "block";
+      gsap.fromTo(card,
+        { rotateY: 180, scale: 0.2, opacity: 0 },
+        { rotateY: 360, scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.4)" }
+      );
+    }
+
+    function warpToSurface() {
+      playPipeSound();
+      const surface = document.getElementById("surface-stage");
+      const underground = document.getElementById("underground-stage");
+      const mario = document.getElementById("mario");
+
+      underground.style.display = "none";
+      surface.style.display = "flex";
+
+      mario.classList.remove("mario-run", "mario-jump-pose");
+      gsap.set(mario, { x: 0, y: 0, opacity: 1 });
+      isMoving = false;
+    }
+  </script>
+</body>
+</html>
